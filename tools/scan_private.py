@@ -19,6 +19,7 @@ FORBIDDEN_PATH = re.compile(
 IMAGE_SUFFIXES = {".avif", ".bmp", ".gif", ".heic", ".ico", ".jpeg", ".jpg", ".png", ".svg", ".tif", ".tiff", ".webp"}
 # The app's own generated icons (a letter on a dark square) are the only images allowed in the repo.
 ALLOWED_IMAGES = {"web/assets/icon.svg", "web/assets/icon-192.png", "web/assets/icon-512.png", "web/assets/icon-maskable-512.png"}
+SCREENSHOT = re.compile(r"docs/screenshots/(?:phone|desktop|style)-(?:en|zh)\.jpg")
 
 
 def scan(root):
@@ -39,6 +40,9 @@ def scan(root):
                     continue
                 body = path.read_bytes()
                 if rel in ALLOWED_IMAGES and len(body) < 64_000:
+                    continue
+                # README screenshots of the app itself; reviewed by hand before each change.
+                if SCREENSHOT.fullmatch(rel) and len(body) < 400_000:
                     continue
                 if path.suffix.casefold() in IMAGE_SUFFIXES or body.startswith((b"\x89PNG", b"\xff\xd8\xff", b"GIF8")):
                     yield rel, "image file"
