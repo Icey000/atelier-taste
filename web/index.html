@@ -1,7 +1,61 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atelier</title>
-<p>前端开发中</p>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Atelier · 读懂你的穿衣审美</title>
+  <meta name="description" content="滑 20 张，读懂你的穿衣审美。不用注册，数据只存在你的设备上。" />
+  <meta name="theme-color" content="#f3efe8" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <script>
+    // 主题尽早生效，避免闪白
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem("atelier_state_v1") || "null");
+        var t = s && s.profile && s.profile.theme;
+        if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body data-view="boot">
+  <header class="topbar">
+    <a class="brandmark" href="#discover" aria-label="Atelier"><span class="wordmark">Atelier</span></a>
+    <nav class="tabs" aria-label="main">
+      <button data-act="go" data-v="discover" data-nav="discover"><span data-i18n="nav.discover">发现</span></button>
+      <button data-act="go" data-v="style" data-nav="style"><span data-i18n="nav.style">我的风格</span></button>
+      <button data-act="go" data-v="list" data-nav="list"><span data-i18n="nav.list">清单</span><small data-badge="list"></small></button>
+    </nav>
+    <div class="top-right">
+      <button class="icon-btn" data-act="settings" data-i18n-label="nav.settings" aria-label="设置">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="view"><div class="boot"><span class="wordmark">Atelier</span></div></main>
+
+  <nav class="tabbar" aria-label="main">
+    <button data-act="go" data-v="discover" data-nav="discover">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3.5" width="12" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 7v10M21 7v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span data-i18n="nav.discover">发现</span></button>
+    <button data-act="go" data-v="style" data-nav="style">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5v17M3.5 12C8 9 16 15 20.5 12" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span data-i18n="nav.style">我的风格</span></button>
+    <button data-act="go" data-v="list" data-nav="list">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8zM9 8a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span data-i18n="nav.list">清单</span><small data-badge="list"></small></button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="sheet" hidden></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
 </html>
