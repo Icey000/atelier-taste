@@ -34,7 +34,7 @@ def validate_line(line, rows, payload, seeds, prices, *, release=False):
     chosen = seeds["ids"]
     if len(set(chosen)) != len(chosen) or len(chosen) > 24 or not set(chosen) <= set(by_id):
         raise ValueError(f"{line}: invalid seed IDs")
-    if any(not by_id[key]["available"] or by_id[key]["attrs"]["category"] == "outfit" for key in chosen):
+    if any(not by_id[key]["available"] or by_id[key]["attrs"]["category"] in {"outfit", "unknown"} for key in chosen):
         raise ValueError(f"{line}: seed eligibility failure")
     if max(Counter(by_id[key]["brand"].casefold() for key in chosen).values(), default=0) > 3:
         raise ValueError(f"{line}: too many seeds per brand")

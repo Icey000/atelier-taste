@@ -7,11 +7,11 @@ from unittest.mock import Mock, patch
 import numpy as np
 
 from pipeline.build import build, keep_existing
-from pipeline.discovery import shopify_products, structured
+from pipeline.discovery import discover, shopify_products, structured
 from pipeline.embed import DIM, FixtureEncoder
 from pipeline.fixtures import image, rows, sample_titles
 from pipeline.io import load_json
-from pipeline.labeling import classify
+from pipeline.labeling import PROMPTS, classify
 from pipeline.net import Fetcher, Reply, SourceIssue
 from pipeline.prices import price_payload, update_history
 from pipeline.validate import validate_output
@@ -38,7 +38,13 @@ class LabelTests(unittest.TestCase):
 
     def test_title_has_priority_over_visual_and_shop_metadata(self):
         row = {"title": "Ivory zip hoodie", "line": "women", "_type": "shirt", "_color": "white"}
-        _, attrs, _ = classify(row, np.zeros(DIM), {}, 1)
+        vector = np.zeros(DIM)
+        vector[0] = 1
+        visual = {}
+        for field, opposing in (("category", "shirt"), ("color", "white")):
+            visual[field] = np.zeros((len(PROMPTS[field]), DIM))
+            visual[field][list(PROMPTS[field]).index(opposing), 0] = 1
+        _, attrs, _ = classify(row, vector, visual, 10)
         self.assertEqual((attrs["category"], attrs["color"]), ("sweatshirt", "cream"))
 
 
@@ -84,6 +90,26 @@ class DiscoveryTests(unittest.TestCase):
         with self.assertRaisesRegex(SourceIssue, "outside source allowlist"):
             fetcher.get(f"{SOURCE['url']}/products.json", {"shop.example.invalid"})
         self.assertEqual(fetcher._request.call_count, 2)
+
+    def test_sitemap_fallback_and_opt_out(self):
+        base = SOURCE["url"]
+        sitemap = f"<urlset><url><loc>{base}/products/linen-shirt</loc></url></urlset>"
+        detail = (
+            '<script type="application/ld+json">{"@type":"Product","name":"Linen shirt",'
+            '"image":"/shirt.jpg","sku":"shirt-01","offers":{"price":80,"availability":"InStock"}}</script>'
+        )
+        fetcher = Mock()
+        fetcher.get.side_effect = [
+            SourceIssue("unsupported", "HTTP 404"), Reply(b"<html></html>", {}, base),
+            Reply(sitemap.encode(), {}, base), Reply(detail.encode(), {}, base),
+        ]
+        products, status = discover(SOURCE, fetcher)
+        self.assertEqual((products[0]["id"], status["detail"]), ("sample-store:shirt-01", "Sitemap product pages"))
+        fetcher.reset_mock()
+        products, status = discover({**SOURCE, "optOut": True}, fetcher)
+        self.assertFalse(products)
+        self.assertEqual(status["detail"], "optOut")
+        fetcher.get.assert_not_called()
 
 
 class BuildTests(unittest.TestCase):

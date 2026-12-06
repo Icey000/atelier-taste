@@ -49,7 +49,7 @@ def update_history(history, observed, timestamp, excluded):
         for key, events in history.items() if key.split(":")[0] not in excluded
     }
     for key, row in observed.items():
-        if row["source"] in excluded or not row["available"]:
+        if row["source"] in excluded or row.get("_removed"):
             continue
         price = row["price"]
         events = result.setdefault(key, [])

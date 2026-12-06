@@ -14,12 +14,35 @@ from .net import SourceIssue
 
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 EXCLUDE = re.compile(
-    r"\b(?:gift[ -]cards?|cartes?[ -]cadeaux?|bijoux|jewellery|jewelry|earrings?|necklaces?|bags?|"
-    r"totes?|handbags?|wallets?|socks?|chaussettes?|shoes|sneakers?|sandals?|boots?|hats?|beanies?|"
+    r"\b(?:gift[ -](?:cards?|wrapping)|cartes?[ -]cadeaux?|bijoux|jewellery|jewelry|earrings?|necklaces?|bags?|"
+    r"bracelets?|totes?|handbags?|pouches|wallets?|belts?|ceintures?|socks?|chaussettes?|"
+    r"shoes|sneakers?|sandals?|boots?|moccasins?|loafers?|ballet flats?|espadrilles?|"
+    r"hats?|caps?(?![ -]sleeve)|casquettes?|beanies?|bonnets?|"
     r"scarves|scarfs?|sunglasses|fragrance|perfume|candles?|ornaments?|stackable cup|"
-    r"porte[ -]monnaie|maroquinerie|accessories|accessoires|boxers?|underwear|scrunchies?|"
+    r"porte[ -]monnaie|maroquinerie|accessor(?:y|ies)|accessoires|boxers?|underpants|underwear|"
+    r"bras?|bralettes?|panties|thongs?|hair[ -](?:ties?|clips?|claws?)|scrunchies?|"
     r"swimwear|bikinis?|kids|junior|baby)\b", re.I
 )
+
+
+EXPLICIT_LINE = {
+    "men": re.compile(r"\b(?:menswear|men['’]?s|hommes?)\b", re.I),
+    "women": re.compile(r"\b(?:womenswear|women['’]?s|femmes?)\b", re.I),
+}
+
+
+def is_excluded(title, product_type, line):
+    evidence = f"{title} {product_type or ''}"
+    if str(product_type).strip().casefold() == "invited brand":
+        return True
+    if line in EXPLICIT_LINE and not re.search(r"\bunisex\b", evidence, re.I):
+        opposite = "men" if line == "women" else "women"
+        if EXPLICIT_LINE[opposite].search(evidence) and not EXPLICIT_LINE[line].search(evidence):
+            return True
+    # Some product lines use "Boxer" as the name of a T-shirt cut.
+    if re.search(r"\bboxer pocket t[ -]?shirt\b", title, re.I):
+        return False
+    return bool(EXCLUDE.search(evidence))
 
 
 def sources_from(path):
@@ -76,7 +99,7 @@ def resized(url):
 def card(source, key, title, url, images, price, old, available, product_type="", color="", currency=None):
     if not isinstance(title, str) or not title.strip() or not url.startswith("https://") or merchant(url) not in source_domains(source):
         return None
-    if EXCLUDE.search(f"{title} {product_type}") or price is None or currency not in (None, source["currency"]):
+    if is_excluded(title, product_type, source["line"]) or price is None or currency not in (None, source["currency"]):
         return None
     images = list(dict.fromkeys(url for url in images if merchant(url) in img_domains(source) and url.startswith("https://")))
     if not images:

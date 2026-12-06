@@ -11,7 +11,7 @@ from ._upstream import unit_vector
 def pick(rows, vectors, available, limit=24):
     candidates = [
         i for i, row in enumerate(rows)
-        if row["available"] and row["id"] in available and row["attrs"]["category"] != "outfit"
+        if row["available"] and row["id"] in available and row["attrs"]["category"] not in {"outfit", "unknown"}
     ]
     if not candidates:
         return []
