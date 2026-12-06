@@ -13,18 +13,6 @@ from ._upstream import JsonScripts, image_urls, merchant, sitemap_links, web_url
 from .net import SourceIssue
 
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-EXCLUDE = re.compile(
-    r"\b(?:gift[ -](?:cards?|wrapping)|cartes?[ -]cadeaux?|bijoux|jewellery|jewelry|earrings?|necklaces?|bags?|"
-    r"bracelets?|totes?|handbags?|pouches|wallets?|belts?|ceintures?|socks?|chaussettes?|"
-    r"shoes|sneakers?|sandals?|boots?|moccasins?|loafers?|ballet flats?|espadrilles?|"
-    r"hats?|caps?(?![ -]sleeve)|casquettes?|beanies?|bonnets?|"
-    r"scarves|scarfs?|sunglasses|fragrance|perfume|candles?|ornaments?|stackable cup|"
-    r"porte[ -]monnaie|maroquinerie|accessor(?:y|ies)|accessoires|boxers?|underpants|underwear|"
-    r"bras?|bralettes?|panties|thongs?|hair[ -](?:ties?|clips?|claws?)|scrunchies?|"
-    r"swimwear|bikinis?|kids|junior|baby)\b", re.I
-)
-
-
 EXPLICIT_LINE = {
     "men": re.compile(r"\b(?:menswear|men['’]?s|hommes?)\b", re.I),
     "women": re.compile(r"\b(?:womenswear|women['’]?s|femmes?)\b", re.I),
@@ -39,10 +27,7 @@ def is_excluded(title, product_type, line):
         opposite = "men" if line == "women" else "women"
         if EXPLICIT_LINE[opposite].search(evidence) and not EXPLICIT_LINE[line].search(evidence):
             return True
-    # Some product lines use "Boxer" as the name of a T-shirt cut.
-    if re.search(r"\bboxer pocket t[ -]?shirt\b", title, re.I):
-        return False
-    return bool(EXCLUDE.search(evidence))
+    return False
 
 
 def sources_from(path):

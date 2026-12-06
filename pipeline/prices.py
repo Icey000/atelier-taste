@@ -122,10 +122,12 @@ def refresh(parser, args):
         if not any(result["status"] == "ok" for result in statuses.values()):
             parser.error("all configured sources failed")
         timestamp = now()
-    history = update_history(read_history(args.state), observed, timestamp, excluded)
-    for line in lines:
+    catalogs = {line: load_json(args.out / line / "catalog.json") for line in lines}
+    ids = {row["id"] for catalog in catalogs.values() for row in catalog}
+    history = update_history(read_history(args.state), {key: observed[key] for key in ids & observed.keys()},
+                             timestamp, excluded)
+    for line, catalog in catalogs.items():
         folder = args.out / line
-        catalog = load_json(folder / "catalog.json")
         previous = load_json(folder / "prices.json")
         payload = price_payload(catalog, observed, history, timestamp, excluded, previous)
         write_file(folder / "prices.json", json_bytes(payload))

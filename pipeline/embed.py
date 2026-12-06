@@ -18,7 +18,7 @@ TOKENIZER_REVISION = "41f575766f40e752fdd1383e9565b7f02388c1c4"
 
 
 class FashionEncoder:
-    def __init__(self):
+    def __init__(self, *, local_files_only=False):
         print(f"Loading {MODEL_ID} on CPU", flush=True)
         import torch
         import open_clip
@@ -31,11 +31,13 @@ class FashionEncoder:
         model_dir = snapshot_download(
             MODEL_ID, revision=MODEL_REVISION,
             allow_patterns=["open_clip_config.json", "open_clip_model.safetensors"],
+            local_files_only=local_files_only,
         )
         self.model, self.preprocess = open_clip.create_model_from_pretrained(f"local-dir:{model_dir}")
         self.model = self.model.cpu().eval()
         self.scale = float(self.model.logit_scale.detach().exp().clamp(max=100).item())
-        path = hf_hub_download(TOKENIZER_ID, "tokenizer.json", revision=TOKENIZER_REVISION)
+        path = hf_hub_download(TOKENIZER_ID, "tokenizer.json", revision=TOKENIZER_REVISION,
+                               local_files_only=local_files_only)
         tokenizer = Tokenizer.from_file(path)
         length = self.model.text.context_length
         tokenizer.enable_truncation(max_length=length)
@@ -105,3 +107,7 @@ def quantization_audit(original, quantized):
         "pairs": total, "max": float(distance.max()), "mean": float(distance.mean()),
         "p95": float(np.percentile(distance, 95)),
     }
+
+
+def accepts_quantization(audit):
+    return audit["p95"] < 0.01 and audit["max"] < 0.02

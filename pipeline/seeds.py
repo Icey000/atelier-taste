@@ -6,12 +6,13 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageOps
 
 from ._upstream import unit_vector
+from .labeling import is_wearable
 
 
 def pick(rows, vectors, available, limit=24):
     candidates = [
         i for i, row in enumerate(rows)
-        if row["available"] and row["id"] in available and row["attrs"]["category"] not in {"outfit", "unknown"}
+        if row["available"] and row["id"] in available and is_wearable(row)
     ]
     if not candidates:
         return []

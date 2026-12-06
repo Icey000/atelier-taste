@@ -7,7 +7,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 from .embed import DIM, FIXTURE_ID, MODEL_ID
 from .io import load_json
-from .labeling import TERMS
+from .labeling import TERMS, is_wearable
 
 SCHEMA_FILE = Path(__file__).with_name("schema") / "catalog.v2.json"
 
@@ -34,8 +34,10 @@ def validate_line(line, rows, payload, seeds, prices, *, release=False):
     chosen = seeds["ids"]
     if len(set(chosen)) != len(chosen) or len(chosen) > 24 or not set(chosen) <= set(by_id):
         raise ValueError(f"{line}: invalid seed IDs")
-    if any(not by_id[key]["available"] or by_id[key]["attrs"]["category"] in {"outfit", "unknown"} for key in chosen):
+    if any(not by_id[key]["available"] or not is_wearable(by_id[key]) for key in chosen):
         raise ValueError(f"{line}: seed eligibility failure")
+    if any(not is_wearable(row) for row in rows):
+        raise ValueError(f"{line}: catalog contains a product without a wearable category")
     if max(Counter(by_id[key]["brand"].casefold() for key in chosen).values(), default=0) > 3:
         raise ValueError(f"{line}: too many seeds per brand")
     if release and (len(chosen) != 24 or sum(row["available"] for row in rows) < 300):

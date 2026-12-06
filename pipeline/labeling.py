@@ -9,6 +9,7 @@ TERMS = {
     "category": {
         "overshirt": ("短外套", "Overshirt", r"over[ -]?shirts?|surchemises?|shirt[ -]?jacket|shackets?"),
         "knit_polo": ("针织翻领衫", "Knit polo", r"(?:knit\w*|merino|wool|tricot|maille)\s+(?:\w+\s+)?polos?|polos?\s+(?:en\s+)?(?:knit\w*|tricot|maille|merino)"),
+        "jumpsuit": ("连体服", "Jumpsuit / bodysuit", r"jump[ -]?suits?|play[ -]?suits?|body[ -]?suits?|bodys?|bodies|combinaisons?|salopettes?|overalls"),
         "tee": ("T 恤", "T-shirt", r"t[ -]?shirts?|tees?|henleys?|jersey t(?:ee)?"),
         "sweatshirt": ("卫衣", "Sweatshirt", r"sweat[ -]?shirts?|hoodies?|sweats?(?!pants)|sweat a capuche"),
         "cardigan": ("开衫", "Cardigan", r"cardigans?|gilets? (?:en )?maille"),
@@ -21,9 +22,10 @@ TERMS = {
         "skirt": ("半身裙", "Skirt", r"skirts?|jupes?"),
         "shorts": ("短裤", "Shorts", r"shorts|bermudas?"),
         "jeans": ("牛仔裤", "Jeans", r"jeans?|denim (?:pants|trousers)"),
-        "trousers": ("长裤", "Trousers", r"trousers?|pants?|chinos?|pantalons?|joggers?|pantalone|bukser"),
+        "trousers": ("长裤", "Trousers", r"trousers?|pants?|chinos?|pantalons?|joggers?|leggings?|pantalone|bukser"),
+        "suit": ("西装套装", "Suit", r"suits?|costumes?"),
         "sweater": ("毛衣", "Sweater", r"sweaters?|jumpers?|pulls?|pullovers?|knitwear|sweaters|maille"),
-        "top": ("上衣", "Top", r"tops?|tanks?|debardeurs?|camisoles?"),
+        "top": ("上衣", "Top", r"tops?|tanks?|debardeurs?|camisoles?|hauts?|long[ -]?sleeves?|thermals?(?=\s*(?:$|[|–]))"),
         "outfit": ("整套穿搭", "Outfit", r"outfit inspiration|editorial look"),
     },
     "color": {
@@ -79,6 +81,37 @@ TERMS = {
         "solid": ("纯色", "Solid color", r"solid(?: colou?r)?|plain|uni[e]?[s]?"),
     },
 }
+NON_APPAREL = {
+    "footwear": r"footwear|shoes?|sneakers?|sandals?|ballet flats?|espadrilles?|"
+                r"boots?(?![ -]cut)|moccasins?|mocassins?|loafers?|clogs?|chaussures?|"
+                r"baskets?|bottines?|sabots?",
+    "bag": r"bags?|handbags?|totes?|pouch(?:es)?|sacs?|cabas|pochons?|pochettes?|"
+           r"backpacks?|luggage|wallets?|card[ -]?holders?|porte[ -]?(?:cartes?|monnaie)|maroquinerie",
+    "accessory": r"ties?|cravates?|noeuds? papillon|pocket[ -]squares?|boutons? de manchette|"
+                 r"rings?|bagues?|bijoux|jewellery|jewelry|earrings?|necklaces?|bracelets?|"
+                 r"belts?|ceintures?|hats?|caps?(?![ -]sleeve)|casquettes?|beanies?|bonnets?|"
+                 r"scarves|scarfs?|echarpes?|foulards?|sunglasses|eyewear|lunettes|gloves?|mitaines?|gants?|"
+                 r"hair[ -](?:clips?|claws?)|scrunchies?|accessor(?:y|ies)|accessoires",
+    "home": r"bedding|(?:flat |fitted |bed )?sheets?|duvets?|pillow[ -]?(?:cases?|covers?)|"
+             r"towels?|napkins?|table[ -]?cloths?|blankets?|bedspreads?|housses? de couette|"
+             r"draps?|serviettes?|nappes?|le plaid|plaids|plaid throws?|candles?|bougies?|ornaments?|stackable cup",
+    "gift_or_beauty": r"gifts?|gifting|cadeaux?|cartes?[ -]cadeaux?|fragrances?|perfumes?|parfums?|"
+                      r"lipsticks?|(?:le )?rouge a levres|le rouge|levres|body[ -](?:lotion|wash|oil)",
+    "out_of_scope": r"socks?|chaussettes?|boxers?|underpants|underwear|bras?|bralettes?|panties|"
+                    r"thongs?|(?:swim|bathing)[ -]?suits?|swimwear|bikinis?|kids|junior|baby",
+}
+REJECTION_PATTERNS = {
+    group: re.compile(r"\b(?:" + pattern + r")\b") for group, pattern in NON_APPAREL.items()
+}
+# Terms used as garment construction or patterns should not match an accessory or home product.
+GARMENT_DETAILS = re.compile(
+    r"\b(?:tie[ -](?:dye|dyed|neck|front|back|waist|strap)|(?:front|back|side|waist|neck|self)[ -]tie|"
+    r"halter[ -]tie|bow[ -]tie(?= (?:linen |cotton |silk )?(?:blouse|shirt|top|dress))|"
+    r"avec (?:une )?(?:echarpe|ceinture)|with (?:a )?(?:scarf|belt)|"
+    r"(?:ring|belt)[ -](?:detail|trim)|drap de laine|blanket[ -](?:brushed|lined)|"
+    r"glove jacquard|boxer(?= pocket t[ -]?shirt))\b"
+)
+FOOTWEAR_BRANDS = re.compile(r"\b(?:asics|norda)\b")
 PATTERNS = {
     field: {key: re.compile(r"\b(?:" + entry[2] + r")\b") for key, entry in values.items()}
     for field, values in TERMS.items()
@@ -91,6 +124,18 @@ PROMPTS = {
 PROMPTS["line"] = {
     "men": ("a men's clothing product for menswear.", "men's fashion and menswear."),
     "women": ("a women's clothing product for womenswear.", "women's fashion and womenswear."),
+}
+PROMPTS["apparel"] = {
+    "apparel": ("a retail product photo of a garment such as a shirt, trousers, dress or coat.",
+                "the clothing garment for sale, worn on the torso or legs."),
+    "footwear": ("a retail product photo of shoes, trainers or boots.",
+                 "the footwear for sale, worn on the feet."),
+    "bag": ("a retail product photo of a handbag, tote bag, wallet or pouch.",
+            "the bag or purse for sale, an item used to carry belongings."),
+    "accessory": ("a retail product photo of jewelry, a necktie, glasses or other fashion accessories.",
+                  "the small fashion accessory for sale, such as a belt, hat, ring or scarf."),
+    "home": ("a retail product photo of home textiles, bedding, towels or table linens.",
+             "the household furnishing or decorative item for sale."),
 }
 CONFIDENCE = {"category": 0.39, "color": 0.36, "collar": 0.46, "fabric": 0.50, "fit": 0.55, "pattern": 0.45}
 
@@ -118,6 +163,27 @@ def normalized(text):
 def text_label(field, text):
     text = normalized(text)
     return next((key for key, pattern in PATTERNS[field].items() if pattern.search(text)), None)
+
+
+def text_rejection(row):
+    for field in ("title", "_type"):
+        text = normalized(row.get(field, ""))
+        category = text_label("category", text)
+        if category and category != "outfit":
+            text = GARMENT_DETAILS.sub(" ", text)
+        elif field == "title" and (match := FOOTWEAR_BRANDS.search(text)):
+            return f"title/footwear: {match[0]}"
+        for group, pattern in REJECTION_PATTERNS.items():
+            if match := pattern.search(text):
+                return f"{'title' if field == 'title' else 'product type'}/{group}: {match[0]}"
+        if category:
+            return "editorial outfit" if category == "outfit" else None
+    return None
+
+
+def is_wearable(row):
+    category = row["attrs"]["category"]
+    return category in TERMS["category"] and category != "outfit" and not text_rejection(row)
 
 
 def visual_label(field, vector, prototypes, scale):
@@ -159,3 +225,18 @@ def classify(row, vector, prototypes, scale):
             if confidence < 0.60:
                 line = "unknown"
     return line, attrs, conf
+
+
+def classify_apparel(row, vector, prototypes, scale):
+    if reason := text_rejection(row):
+        return None, reason
+    if not text_label("category", row["title"]):
+        group, confidence = visual_label("apparel", vector, prototypes, scale)
+        if group not in {"apparel", "unknown"} and confidence >= 0.60:
+            return None, f"image/{group}: {confidence:.3f}"
+    line, attrs, conf = classify(row, vector, prototypes, scale)
+    if attrs["category"] in {"unknown", "outfit"}:
+        return None, "no confirmed garment category"
+    if line == "unknown":
+        return None, "no confirmed product line"
+    return (line, attrs, conf), None

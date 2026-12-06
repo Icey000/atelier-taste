@@ -5,7 +5,6 @@ from time import monotonic, sleep
 from urllib.parse import urljoin, urlsplit
 
 import requests
-from protego import Protego
 
 from ._upstream import merchant
 
@@ -77,6 +76,8 @@ class Fetcher:
             raise SourceIssue("blocked", f"request failed ({type(exc).__name__})") from exc
 
     def _robots_for(self, parts, allowed):
+        from protego import Protego
+
         origin = f"{parts.scheme}://{parts.netloc}"
         with self._lock(("robots", origin)):
             if origin not in self._robots:

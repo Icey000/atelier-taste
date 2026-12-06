@@ -138,3 +138,147 @@ Privacy scan: 0 hit(s)
 Nightly 工作流配置为每天 03:00 UTC，支持手动执行，Ubuntu CPU 构建任务限时 45 分钟。构建缓存依赖和模型，价格步骤复用同批观测，通过校验后才提交有变化的数据。构建任务需要 `contents: write`。Pages 任务使用 `contents: read`、`pages: write` 和 `id-token: write`，由 Nightly 传入实际生成的提交。数据流水线没有额外的必需用户密钥。GitHub Actions 和 Pages 的实机执行待建立远程仓库后验证。
 
 公开版前端由原开发流程迁入。第二阶段可复用现有来源适配器和向量接口做商品导入，并基于 JSONL 价格历史生成降价事件。
+
+## 第四轮 · 服装入库清洗
+
+第三轮的 921 件商品全部匹配到已保存的观测。第四轮用缓存中的 FashionSigLIP 文本原型和现有商品图向量重新打标，按商品 ID 对齐目录、向量、种子图和价格。保留商品的 827 行 int8 向量逐字节一致。未新增货源抓取，库存、价格和图片跨域仍采用原观测。种子图从已有首图可用记录的商品中重新挑选。
+
+标题和商品类型先排除有明确证据的鞋履、配饰和家居商品。标题含义不明确时，零样本图像分类参与判断。新增 `suit` 与 `jumpsuit`，后者包含连体衣。原 `unknown` 商品中有 9 件确认是服装并入库。Aiayu 的现有目录同时包含服装和家居，本轮在来源配置中停用该品牌的混合供货源，移除的 25 件 Aiayu 商品包括 5 件服装。
+
+| 商品线 | 清洗前 | 拒绝 | 最终有货 | 未知品类 | 种子图 |
+|---|---:|---:|---:|---:|---:|
+| 男装 | 536 | 51 | 485 | 0 | 24 |
+| 女装 | 385 | 43 | 342 | 0 | 24 |
+
+### 品类分布
+
+| 品类 | 男装 | 女装 |
+|---|---:|---:|
+| `blazer` | 6 | 3 |
+| `blouse` | 0 | 7 |
+| `cardigan` | 7 | 11 |
+| `coat` | 19 | 14 |
+| `dress` | 0 | 46 |
+| `jacket` | 77 | 22 |
+| `jeans` | 7 | 2 |
+| `jumpsuit` | 0 | 6 |
+| `knit_polo` | 6 | 1 |
+| `overshirt` | 60 | 2 |
+| `shirt` | 86 | 17 |
+| `shorts` | 4 | 4 |
+| `skirt` | 0 | 20 |
+| `suit` | 6 | 0 |
+| `sweater` | 61 | 41 |
+| `sweatshirt` | 6 | 3 |
+| `tee` | 52 | 14 |
+| `top` | 3 | 74 |
+| `trousers` | 85 | 55 |
+
+### 拒绝统计与抽样
+
+94 件商品的逐条记录见本地 `pipeline/out/debug/rejected.jsonl`。下表按每件商品最先触发的拒绝规则计数。
+
+| 原因 | 男装 | 女装 |
+|---|---:|---:|
+| 配饰 | 37 | 3 |
+| 包袋及小皮件 | 4 | 15 |
+| 鞋履 | 10 | 1 |
+| 家居 | 0 | 18 |
+| 礼品及美妆 | 0 | 1 |
+| 来源停用 | 0 | 5 |
+
+固定随机种子 146，从全部拒绝记录中无放回抽取 20 条。
+
+| 商品线 | 商品标题 | 日志原因 |
+|---|---|---|
+| 女装 | Bedding and sheet set \| Dried herb | `title/home: bedding` |
+| 男装 | Ecru medallion tie - Made in Italy | `title/accessory: tie` |
+| 男装 | Tie - Stone Flannel | `title/accessory: tie` |
+| 女装 | Pouch linen set of two \| Desert blush | `title/bag: pouch` |
+| 女装 | Cotton senshu towel set of three \| Pure ecru | `title/home: towel` |
+| 男装 | Pink micro pattern tie - Made in Italy | `title/accessory: tie` |
+| 男装 | Tie - Flame Indigo | `title/accessory: tie` |
+| 女装 | Pouch heavy poplin set of two \| Earth | `title/bag: pouch` |
+| 男装 | Porte-carte en cuir bordeaux | `title/bag: porte-carte` |
+| 女装 | Pouch heavy poplin set of two \| Lupine | `title/bag: pouch` |
+| 男装 | Mocassins Osimo cognac | `title/footwear: mocassins` |
+| 女装 | Le Coffret Bougies | `title/home: bougies` |
+| 男装 | Sebago \| Boat Shoe \| Brown Gum | `title/footwear: shoe` |
+| 男装 | Tie - Navy Melange Drill | `title/accessory: tie` |
+| 男装 | Navy blue geometric tie - Made in Italy | `title/accessory: tie` |
+| 女装 | LE PLAID NEPTUNE TOMATO | `title/home: le plaid` |
+| 男装 | Clarks Originals \| Wallabee GORE-TEX \| Dark Olive Suede | `product type/footwear: footwear` |
+| 女装 | Bedding and sheet set \| Cocoa | `title/home: bedding` |
+| 女装 | Pouch champetra set of two \| Mix french blue | `title/bag: pouch` |
+| 女装 | Aponi shirt check \| Evergreen | `source excluded` |
+
+### 量化验收
+
+新口径要求 P95 绝对误差小于 0.01，且最大绝对误差小于 0.02。第三轮两批实际编码的 4 组记录均达到新口径。第四轮复用了保存的 int8 向量，因此正式商品的误差沿用第三轮实测，测试夹具重新计算。
+
+| 样本 | 商品线 | 配对数 | P95 | 最大绝对误差 | 结果 |
+|---|---|---:|---:|---:|---|
+| 第三轮第一批 | 男装 | 200 | 0.00703 | 0.01282 | 通过 |
+| 第三轮第一批 | 女装 | 200 | 0.00620 | 0.00732 | 通过 |
+| 第三轮第二批 | 男装 | 200 | 0.00682 | 0.00923 | 通过 |
+| 第三轮第二批 | 女装 | 200 | 0.00541 | 0.00696 | 通过 |
+| 第四轮离线夹具 | 男装 | 200 | 0.00601 | 0.00815 | 通过 |
+| 第四轮离线夹具 | 女装 | 200 | 0.00626 | 0.00873 | 通过 |
+
+### 测试与校验
+
+Python 3.11 全量测试。
+
+```text
+test_expired_discontinued_and_opted_out_products_are_removed (test_pipeline.BuildTests.test_expired_discontinued_and_opted_out_products_are_removed) ... ok
+test_fixture_end_to_end_and_incremental_without_a_connection (test_pipeline.BuildTests.test_fixture_end_to_end_and_incremental_without_a_connection) ... ok
+test_quantization_limits_are_strict (test_pipeline.BuildTests.test_quantization_limits_are_strict) ... ok
+test_rejected_new_and_legacy_rows_are_excluded_and_logged (test_pipeline.BuildTests.test_rejected_new_and_legacy_rows_are_excluded_and_logged) ... ok
+test_replay_updates_the_index_and_preserves_vector_rows (test_pipeline.BuildTests.test_replay_updates_the_index_and_preserves_vector_rows) ... ok
+test_rolling_window_tracks_low_and_source_removal (test_pipeline.BuildTests.test_rolling_window_tracks_low_and_source_removal) ... ok
+test_seed_selection_requires_a_known_wearable_category (test_pipeline.BuildTests.test_seed_selection_requires_a_known_wearable_category) ... ok
+test_robots_and_redirects (test_pipeline.DiscoveryTests.test_robots_and_redirects) ... ok
+test_shopify_uses_stable_id_and_available_variant (test_pipeline.DiscoveryTests.test_shopify_uses_stable_id_and_available_variant) ... ok
+test_sitemap_fallback_and_opt_out (test_pipeline.DiscoveryTests.test_sitemap_fallback_and_opt_out) ... ok
+test_structured_listing_and_prices (test_pipeline.DiscoveryTests.test_structured_listing_and_prices) ... ok
+test_title_and_catalog_metadata_regression (test_pipeline.LabelTests.test_title_and_catalog_metadata_regression) ... ok
+test_title_and_image_admission (test_pipeline.LabelTests.test_title_and_image_admission) ... ok
+test_title_has_priority_over_visual_and_shop_metadata (test_pipeline.LabelTests.test_title_has_priority_over_visual_and_shop_metadata) ... ok
+test_bundled_icon_allowlist_enforces_paths_and_size (test_pipeline.PrivacyTests.test_bundled_icon_allowlist_enforces_paths_and_size) ... ok
+Ran 15 tests in 1.670s
+OK
+Label regression: category 20/20, color 20/20
+```
+
+Qwen 环境使用临时目录中的 Schema 依赖，保持缺少 `protego` 的状态。只跳过 robots.txt 用例。
+
+```text
+test_expired_discontinued_and_opted_out_products_are_removed (test_pipeline.BuildTests) ... ok
+test_fixture_end_to_end_and_incremental_without_a_connection (test_pipeline.BuildTests) ... ok
+test_quantization_limits_are_strict (test_pipeline.BuildTests) ... ok
+test_rejected_new_and_legacy_rows_are_excluded_and_logged (test_pipeline.BuildTests) ... ok
+test_replay_updates_the_index_and_preserves_vector_rows (test_pipeline.BuildTests) ... ok
+test_rolling_window_tracks_low_and_source_removal (test_pipeline.BuildTests) ... ok
+test_seed_selection_requires_a_known_wearable_category (test_pipeline.BuildTests) ... ok
+test_robots_and_redirects (test_pipeline.DiscoveryTests) ... skipped 'install protego to run robots.txt tests'
+test_shopify_uses_stable_id_and_available_variant (test_pipeline.DiscoveryTests) ... ok
+test_sitemap_fallback_and_opt_out (test_pipeline.DiscoveryTests) ... ok
+test_structured_listing_and_prices (test_pipeline.DiscoveryTests) ... ok
+test_title_and_catalog_metadata_regression (test_pipeline.LabelTests) ... ok
+test_title_and_image_admission (test_pipeline.LabelTests) ... ok
+test_title_has_priority_over_visual_and_shop_metadata (test_pipeline.LabelTests) ... ok
+test_bundled_icon_allowlist_enforces_paths_and_size (test_pipeline.PrivacyTests) ... ok
+Ran 15 tests in 1.715s
+OK (skipped=1)
+Label regression: category 20/20, color 20/20
+```
+
+两条线均通过发布模式校验。Node 通过本地 HTTP 加载 Claude 前端的数据与推荐模块，验证向量、价格和种子图并计算冷启动之后的推荐。
+
+```text
+men: 485 catalog rows validated
+women: 342 catalog rows validated
+men: 485 products, 24 seeds, 465 scored candidates
+women: 342 products, 24 seeds, 322 scored candidates
+Privacy scan: 0 hit(s)
+```

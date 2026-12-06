@@ -30,7 +30,8 @@ sources:
   - {"id": "margaux-lonnberg", "brand": "Margaux Lonnberg", "url": "https://www.margauxlonnberg.com", "line": "women", "region": "EU", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
   - {"id": "baserange", "brand": "Baserange", "url": "https://baserange.com", "line": "women", "region": "FR", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
   - {"id": "skall-studio", "brand": "Skall Studio", "url": "https://skallstudio.com", "line": "women", "region": "DK", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
-  - {"id": "aiayu", "brand": "Aiayu", "url": "https://www.aiayu.com", "line": "women", "region": "DK", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  # Exclude the mixed home/apparel feed until a clothes-only endpoint is confirmed.
+  - {"id": "aiayu", "brand": "Aiayu", "url": "https://www.aiayu.com", "line": "women", "region": "DK", "currency": "EUR", "maxItems": 30, "optOut": true, "shopifyOnly": true}
   - {"id": "jann-june", "brand": "Jann June", "url": "https://jannjune.com", "line": "women", "region": "DE", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
   - {"id": "not-perfect-linen", "brand": "Not Perfect Linen", "url": "https://notperfectlinen.com", "line": "women", "region": "US", "currency": "USD", "maxItems": 30, "optOut": false, "shopifyOnly": true}
   - {"id": "tradlands", "brand": "Tradlands", "url": "https://tradlands.com", "line": "women", "region": "US", "currency": "USD", "maxItems": 30, "optOut": false, "shopifyOnly": true}

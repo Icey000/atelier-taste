@@ -11,10 +11,13 @@ from filelock import FileLock
 
 from . import fixtures as offline
 from .discovery import sources_from
-from .embed import DIM, FIXTURE_ID, MODEL_ID, FashionEncoder, FixtureEncoder, batched, quantization_audit, quantize
+from .embed import (
+    DIM, FIXTURE_ID, MODEL_ID, FashionEncoder, FixtureEncoder, accepts_quantization, batched,
+    quantization_audit, quantize,
+)
 from .images import fetch_image
 from .io import json_bytes, load_json, write_file
-from .labeling import classify, labels
+from .labeling import classify_apparel, is_wearable, labels, text_rejection
 from .prices import LINES, OUT, STATE, crawl, now, price_payload, read_history, update_history, write_history
 from .seeds import contact_sheet, pick
 from .validate import validate_line
@@ -55,12 +58,19 @@ def keep_existing(existing, observed, configured, timestamp, fixture):
     return newer
 
 
-def assemble(lines, observed, existing, fetch, timestamp, fixture):
+def write_rejections(debug, rejected):
+    report = b"".join(json_bytes({"id": key, "line": row["line"], "title": row["title"], "reason": reason})
+                      for key, (row, reason) in sorted(rejected.items()))
+    write_file(debug / "debug" / "rejected.jsonl", report)
+
+
+def assemble(lines, observed, existing, fetch, timestamp, fixture, rejected):
     day = timestamp[:10]
     encoded, pictures, originals, quantized = {}, {}, {k: [] for k in lines}, {k: [] for k in lines}
     candidates = [
         row for key, row in sorted(observed.items())
-        if key not in existing and row["available"] and row["line"] in {*lines, "unisex"}
+        if key not in existing and key not in rejected and row["available"] and not row.get("_removed")
+        and row["line"] in {*lines, "unisex"}
     ]
     broken = {}
     if not candidates:
@@ -86,8 +96,12 @@ def assemble(lines, observed, existing, fetch, timestamp, fixture):
             if encoder is None:
                 encoder = FixtureEncoder() if fixture else FashionEncoder()
             for (row, _), vector in zip(ready, encoder.encode(ready)):
-                line, attrs, conf = classify(row, vector, encoder.prototypes, encoder.scale)
-                if line not in lines or attrs["category"] == "outfit":
+                result, reason = classify_apparel(row, vector, encoder.prototypes, encoder.scale)
+                if reason:
+                    rejected[row["id"]] = (row, reason)
+                    continue
+                line, attrs, conf = result
+                if line not in lines:
                     continue
                 _, url, cors = pictures[row["id"]]
                 if url != row["images"][0]:
@@ -152,10 +166,30 @@ def build(lines, sources, out, state, debug, fixture_dir=None):
     if not fixture_dir and not any(value["status"] == "ok" for value in statuses.values()):
         write_file(debug / "build-summary.json", json_bytes({"sources": statuses, "error": "all configured sources failed"}))
         raise RuntimeError("All configured sources failed")
-    kept = keep_existing(previous, observed, configured, timestamp, fixture_dir)
-    new, pictures, audits, broken = assemble(lines, observed, previous, fetch, timestamp, fixture_dir)
+    rejected = {}
+    for key, row in observed.items():
+        reason = text_rejection(row)
+        if reason:
+            rejected[key] = (row, reason)
+    reusable = {}
+    for key, (row, vector) in previous.items():
+        if key in rejected:
+            continue
+        if row["source"] in excluded:
+            rejected[key] = (row, "source excluded")
+        elif is_wearable(row):
+            reusable[key] = (row, vector)
+        elif not observed.get(key, {}).get("available"):
+            rejected[key] = (row, text_rejection(row) or "no confirmed garment category")
+    kept = keep_existing(reusable, observed, configured, timestamp, fixture_dir)
+    new, pictures, audits, broken = assemble(lines, observed, reusable, fetch, timestamp, fixture_dir, rejected)
+    write_rejections(debug, rejected)
+    for line, audit in audits.items():
+        if not accepts_quantization(audit):
+            raise RuntimeError(f"{line}: quantization audit failed: {audit}")
     final = {**kept, **new}
-    history = update_history(read_history(state), observed, timestamp, excluded)
+    history = {key: events for key, events in read_history(state).items() if key not in rejected}
+    history = update_history(history, {key: observed[key] for key in final.keys() & observed.keys()}, timestamp, excluded)
     outputs = {}
     stats = {}
     index = {
@@ -205,7 +239,8 @@ def build(lines, sources, out, state, debug, fixture_dir=None):
     write_file(debug / "observations.json", json_bytes({"checkedAt": timestamp, "items": observed}))
     summary = {
         "sources": statuses, "imagesFailed": broken, "line": stats, "encoded": len(new),
-        "reused": len(kept), "removed": len(previous) - len(kept), "seconds": round(perf_counter() - start, 2),
+        "reused": len(kept), "removed": len(previous) - len(kept), "rejected": len(rejected),
+        "seconds": round(perf_counter() - start, 2),
     }
     write_file(debug / "build-summary.json", json_bytes(summary))
     print(json_bytes(summary).decode(), end="", flush=True)
