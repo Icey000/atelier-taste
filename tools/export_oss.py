@@ -12,6 +12,7 @@ ALLOWLIST = {
 def export(upstream, destination):
     pieces = [
         '"""Generic helpers extracted from the upstream adapters and ranking module."""\n',
+        "import json",
         "import re",
         "import xml.etree.ElementTree as ET",
         "from html.parser import HTMLParser",

@@ -1,0 +1,44 @@
+# Public Shopify feeds with a successful one-item probe.
+sources:
+  - {"id": "hast-paris", "brand": "Hast Paris", "url": "https://www.hastparis.com", "line": "men", "region": "EU", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true, "aliases": ["hast.fr"]}
+  - {"id": "percival", "brand": "Percival", "url": "https://www.percivalclo.com", "line": "men", "region": "GB", "currency": "GBP", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "corridor-nyc", "brand": "Corridor NYC", "url": "https://corridornyc.com", "line": "men", "region": "US", "currency": "USD", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "drapeau-noir", "brand": "Drapeau Noir", "url": "https://drapeau-noir.fr", "line": "men", "region": "EU", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true, "aliases": ["drapeau-noir.com"]}
+  - {"id": "bonnegueule", "brand": "BonneGueule", "url": "https://bonnegueule.fr", "line": "men", "region": "EU", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "l-estrange-london", "brand": "L'Estrange London", "url": "https://lestrangelondon.com", "line": "men", "region": "GB", "currency": "GBP", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "wax-london", "brand": "Wax London", "url": "https://waxlondon.com", "line": "men", "region": "GB", "currency": "GBP", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "portuguese-flannel", "brand": "Portuguese Flannel", "url": "https://www.portugueseflannel.com", "line": "men", "region": "PT", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "oliver-spencer", "brand": "Oliver Spencer", "url": "https://oliverspencer.co.uk", "line": "men", "region": "GB", "currency": "GBP", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "kestin", "brand": "Kestin", "url": "https://www.kestin.co", "line": "men", "region": "GB", "currency": "GBP", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "service-works", "brand": "Service Works", "url": "https://serviceworks.xyz", "line": "unisex", "region": "GB", "currency": "GBP", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "folk", "brand": "Folk", "url": "https://www.folkclothing.com", "line": "unisex", "region": "GB", "currency": "GBP", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "isto", "brand": "Isto", "url": "https://isto.pt", "line": "men", "region": "PT", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "edmmond-studios", "brand": "Edmmond Studios", "url": "https://edmmond.com", "line": "men", "region": "ES", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "sons", "brand": "&SONS", "url": "https://andsons.co.uk", "line": "men", "region": "GB", "currency": "GBP", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "form-thread", "brand": "Form & Thread", "url": "https://formandthread.com", "line": "men", "region": "GB", "currency": "GBP", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "taylor-stitch", "brand": "Taylor Stitch", "url": "https://www.taylorstitch.com", "line": "men", "region": "US", "currency": "USD", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "sunspel", "brand": "Sunspel", "url": "https://www.sunspel.com/collections/mens", "line": "men", "region": "GB", "currency": "GBP", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "battenwear", "brand": "Battenwear", "url": "https://battenwear.com", "line": "men", "region": "US", "currency": "USD", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "knickerbocker", "brand": "Knickerbocker", "url": "https://knickerbocker.nyc", "line": "men", "region": "US", "currency": "USD", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "hartford", "brand": "Hartford", "url": "https://hartford.fr/collections/homme", "line": "men", "region": "EU", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "pini-parma", "brand": "Pini Parma", "url": "https://www.piniparma.com", "line": "men", "region": "FR", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "norse-projects", "brand": "Norse Projects", "url": "https://www.norseprojects.com", "line": "unisex", "region": "DK", "currency": "DKK", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "soeur", "brand": "Soeur", "url": "https://www.soeur.fr", "line": "women", "region": "EU", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "rouje", "brand": "Rouje", "url": "https://fr.rouje.com", "line": "women", "region": "EU", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true, "aliases": ["rouje.com"]}
+  - {"id": "balzac-paris", "brand": "Balzac Paris", "url": "https://balzac-paris.fr", "line": "women", "region": "EU", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true, "aliases": ["balzac-paris.com"]}
+  - {"id": "loulou-de-saison", "brand": "Loulou de Saison", "url": "https://www.louloudesaison.com/fr", "line": "women", "region": "EU", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "margaux-lonnberg", "brand": "Margaux Lonnberg", "url": "https://www.margauxlonnberg.com", "line": "women", "region": "EU", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "baserange", "brand": "Baserange", "url": "https://baserange.com", "line": "women", "region": "FR", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "skall-studio", "brand": "Skall Studio", "url": "https://skallstudio.com", "line": "women", "region": "DK", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "aiayu", "brand": "Aiayu", "url": "https://www.aiayu.com", "line": "women", "region": "DK", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "jann-june", "brand": "Jann June", "url": "https://jannjune.com", "line": "women", "region": "DE", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "not-perfect-linen", "brand": "Not Perfect Linen", "url": "https://notperfectlinen.com", "line": "women", "region": "US", "currency": "USD", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "tradlands", "brand": "Tradlands", "url": "https://tradlands.com", "line": "women", "region": "US", "currency": "USD", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "kaarem", "brand": "Kaarem", "url": "https://kaarem.com", "line": "women", "region": "US", "currency": "USD", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "the-line-by-k", "brand": "The Line by K", "url": "https://www.thelinebyk.com", "line": "women", "region": "US", "currency": "USD", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "les-coyotes-de-paris", "brand": "Les Coyotes de Paris", "url": "https://lescoyotesdeparis.com", "line": "women", "region": "NL", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "rita-row", "brand": "Rita Row", "url": "https://ritarow.com", "line": "women", "region": "ES", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "paloma-wool", "brand": "Paloma Wool", "url": "https://palomawool.com", "line": "women", "region": "ES", "currency": "EUR", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "ninepine", "brand": "Ninepine", "url": "https://www.ninepine.com", "line": "women", "region": "US", "currency": "USD", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "mod-ref", "brand": "Mod Ref", "url": "https://modrefstores.com", "line": "women", "region": "US", "currency": "USD", "maxItems": 30, "optOut": false, "shopifyOnly": true}
+  - {"id": "a-bronze-age", "brand": "A Bronze Age", "url": "https://abronzeage.com", "line": "women", "region": "CA", "currency": "CAD", "maxItems": 30, "optOut": false, "shopifyOnly": true}

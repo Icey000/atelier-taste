@@ -1,0 +1,58 @@
+name: Nightly catalog
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atelier-nightly
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.commit.outputs.revision }}
+    env:
+      HF_HOME: ${{ github.workspace }}/pipeline/out/hf-cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.HF_HOME }}
+          key: atelier-fashion-model-v1-${{ runner.os }}
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python -m pipeline.build --line all --sources pipeline/sources.yaml --out web/data
+      - run: python -m pipeline.prices --line all --out web/data --observations pipeline/out/observations.json
+      - run: python -m pipeline.validate --out web/data --release
+      - run: python tools/scan_private.py
+      - id: commit
+        shell: bash
+        run: |
+          git add -- web/data pipeline/state/price_history.jsonl
+          if ! git diff --cached --quiet; then
+            bot_address=$(printf '%s@%s' atelier-bot users.noreply.github.com)
+            git -c user.name=atelier-bot -c "user.email=$bot_address" commit -m 'Update static catalog'
+            git push
+          fi
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: build
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      revision: ${{ needs.build.outputs.revision }}

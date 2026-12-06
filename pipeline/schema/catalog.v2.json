@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Atelier catalog v2",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "line",
+      "brand",
+      "source",
+      "title",
+      "url",
+      "images",
+      "price",
+      "available",
+      "attrs",
+      "conf",
+      "firstSeen",
+      "lastSeen"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[A-Za-z0-9._-]+$"
+      },
+      "line": {
+        "enum": [
+          "men",
+          "women"
+        ]
+      },
+      "brand": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "url": {
+        "$ref": "#/$defs/url"
+      },
+      "images": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 4,
+        "uniqueItems": true,
+        "items": {
+          "$ref": "#/$defs/url"
+        }
+      },
+      "imagesCors": {
+        "const": true
+      },
+      "price": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount",
+          "compareAt",
+          "currency"
+        ],
+        "properties": {
+          "amount": {
+            "type": "number",
+            "minimum": 0
+          },
+          "compareAt": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          }
+        }
+      },
+      "available": {
+        "type": "boolean"
+      },
+      "attrs": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "color",
+          "collar",
+          "fabric",
+          "fit",
+          "pattern"
+        ],
+        "properties": {
+          "category": {
+            "enum": [
+              "tee",
+              "shirt",
+              "knit_polo",
+              "sweater",
+              "cardigan",
+              "sweatshirt",
+              "overshirt",
+              "jacket",
+              "coat",
+              "blazer",
+              "trousers",
+              "jeans",
+              "shorts",
+              "skirt",
+              "dress",
+              "top",
+              "blouse",
+              "outfit",
+              "unknown"
+            ]
+          },
+          "color": {
+            "enum": [
+              "black",
+              "white",
+              "cream",
+              "beige",
+              "grey",
+              "navy",
+              "blue",
+              "brown",
+              "olive",
+              "green",
+              "burgundy",
+              "red",
+              "pink",
+              "yellow",
+              "multi",
+              "unknown"
+            ]
+          },
+          "collar": {
+            "enum": [
+              "crew",
+              "v",
+              "polo",
+              "point",
+              "shawl",
+              "mock",
+              "turtle",
+              "hood",
+              "zip",
+              "none",
+              "unknown"
+            ]
+          },
+          "fabric": {
+            "enum": [
+              "wool",
+              "cashmere",
+              "cotton",
+              "linen",
+              "denim",
+              "leather",
+              "synthetic",
+              "blend",
+              "unknown"
+            ]
+          },
+          "fit": {
+            "enum": [
+              "slim",
+              "regular",
+              "relaxed",
+              "oversized",
+              "unknown"
+            ]
+          },
+          "pattern": {
+            "enum": [
+              "solid",
+              "stripe",
+              "check",
+              "texture",
+              "print",
+              "unknown"
+            ]
+          }
+        }
+      },
+      "conf": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "color": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "collar": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "fabric": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "fit": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "pattern": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "firstSeen": {
+        "type": "string",
+        "format": "date"
+      },
+      "lastSeen": {
+        "type": "string",
+        "format": "date"
+      }
+    }
+  },
+  "$defs": {
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    }
+  }
+}

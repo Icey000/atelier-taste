@@ -1,0 +1,125 @@
+[
+  {
+    "line": "men",
+    "title": "Surchemise en laine olive",
+    "category": "overshirt",
+    "color": "olive"
+  },
+  {
+    "line": "men",
+    "title": "T-shirt col rond écru",
+    "category": "tee",
+    "color": "cream"
+  },
+  {
+    "line": "men",
+    "title": "Chemise en coton bleu marine",
+    "category": "shirt",
+    "color": "navy"
+  },
+  {
+    "line": "men",
+    "title": "Pull à col V bordeaux",
+    "category": "sweater",
+    "color": "burgundy"
+  },
+  {
+    "line": "men",
+    "title": "Polo en maille beige",
+    "category": "knit_polo",
+    "color": "beige"
+  },
+  {
+    "line": "men",
+    "title": "Veste droite gris anthracite",
+    "category": "jacket",
+    "color": "grey"
+  },
+  {
+    "line": "men",
+    "title": "Regular fit olive trousers",
+    "category": "trousers",
+    "color": "olive"
+  },
+  {
+    "line": "men",
+    "title": "Black blouson",
+    "category": "jacket",
+    "color": "black"
+  },
+  {
+    "line": "men",
+    "title": "Jean indigo",
+    "category": "jeans",
+    "color": "blue"
+  },
+  {
+    "line": "men",
+    "title": "Ivory zip hoodie",
+    "category": "sweatshirt",
+    "color": "cream"
+  },
+  {
+    "line": "women",
+    "title": "Robe longue noire",
+    "category": "dress",
+    "color": "black"
+  },
+  {
+    "line": "women",
+    "title": "Jupe midi bleu nuit",
+    "category": "skirt",
+    "color": "navy"
+  },
+  {
+    "line": "women",
+    "title": "Chemisier en lin blanc",
+    "category": "blouse",
+    "color": "white"
+  },
+  {
+    "line": "women",
+    "title": "Blazer oversize brun",
+    "category": "blazer",
+    "color": "brown"
+  },
+  {
+    "line": "women",
+    "title": "Cardigan court rose",
+    "category": "cardigan",
+    "color": "pink"
+  },
+  {
+    "line": "women",
+    "title": "Manteau vert sauge",
+    "category": "coat",
+    "color": "green"
+  },
+  {
+    "line": "women",
+    "title": "Shorts in sandy linen",
+    "category": "shorts",
+    "color": "beige"
+  },
+  {
+    "line": "women",
+    "title": "Fitted top in light yellow",
+    "category": "top",
+    "color": "yellow"
+  },
+  {
+    "line": "women",
+    "title": "Dune trousers",
+    "category": "trousers",
+    "color": "beige",
+    "colorOption": "Sand"
+  },
+  {
+    "line": "women",
+    "title": "Atelier Cherry",
+    "category": "blouse",
+    "color": "red",
+    "type": "Blouses",
+    "colorOption": "Black"
+  }
+]

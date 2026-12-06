@@ -8,4 +8,4 @@ The application fetches `web/data/index.json` relative to its site root. Its key
 - `<line>/prices.json` contains `{checkedAt, items}`, keyed by product ID. Each value carries `amount`, `compareAt`, `available`, and `low30`, the minimum observed price in the last 30 UTC dates. A missing history has a null minimum.
 - `labels.json` maps attribute names to English keys with `zh` and `en` labels, and `hex` for colors.
 
-The offline fixture model identifies itself in the index. Fixture output belongs in a separate directory.
+The live encoder pins one model revision and one tokenizer revision. The offline fixture model identifies itself in the index. Fixture output belongs in a separate directory.
