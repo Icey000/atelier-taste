@@ -9,7 +9,7 @@ import requests
 from ._upstream import merchant
 
 BOT = "atelier-taste-bot"
-USER_AGENT = f"{BOT}/0.1 (+<repository README URL>)"
+USER_AGENT = f"{BOT}/0.1 (+https://github.com/Icey000/atelier-taste)"
 DENIED = {401, 403, 429, 451}
 REDIRECTS = {301, 302, 303, 307, 308}
 
